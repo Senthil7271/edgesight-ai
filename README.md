@@ -43,11 +43,13 @@
 ## 📁 Repository Structure
 
 ```text
-edgesight_ai/
+edgesight-ai/
 ├── main.py                     # Main application entry point
 ├── run.sh                      # 1-click execution launcher for Raspberry Pi
-├── setup.sh                    # 1-click environment setup script
-├── requirements.txt            # Python dependencies
+├── run_laptop.bat              # 1-click execution launcher for Windows laptops
+├── setup.sh                    # 1-click environment setup script (Raspberry Pi)
+├── requirements.txt            # Python dependencies (Raspberry Pi)
+├── requirements-laptop.txt     # Full Python dependencies for laptop/desktop CPU
 ├── .gitignore                  # Production git ignore configuration
 ├── LICENSE                     # MIT License
 │
@@ -171,12 +173,70 @@ EdgeSight AI evaluates three vision workloads on the Raspberry Pi 5 CPU and Hail
 
 ---
 
+## 💻 Running on a Laptop / Desktop (Windows, macOS, Linux CPU)
+
+EdgeSight AI can run directly on a standard laptop without a Raspberry Pi or Hailo-8 NPU. When Hailo drivers and `Picamera2` are not present, the application automatically falls back to:
+- **ONNX Runtime (CPU)** using the pre-bundled `.onnx` models (`yolov8n.onnx`, `indian_currency_best.onnx`)
+- **Laptop / USB Webcam** via OpenCV (using Windows DirectShow `CAP_DSHOW` on Windows)
+- **RapidOCR (`rapidocr-onnxruntime`)** for deep-learning OCR without requiring a separate Tesseract installation
+- **OpenCV `QRCodeDetector` & `BarcodeDetector`** (with optional `pyzbar`) for scanning QR codes and barcodes
+
+### Step 1: Clone the Repository
+```bash
+git clone https://github.com/Senthil7271/edgesight-ai.git
+cd edgesight-ai
+```
+
+### Step 2: Create a Virtual Environment & Install Dependencies
+Python **3.10 or 3.11** is recommended for prebuilt ONNX Runtime and OpenCV wheels.
+
+**Windows (PowerShell):**
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-laptop.txt
+```
+
+**macOS / Linux:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-laptop.txt
+```
+
+### Step 3: Launch EdgeSight
+**Windows:**
+```powershell
+# Double-click run_laptop.bat, or run:
+.\run_laptop.bat
+# Or directly with Python:
+python main.py
+```
+
+**macOS / Linux:**
+```bash
+python main.py
+```
+
+Optional CLI arguments:
+```bash
+python main.py --camera 0 --port 5050 --host 0.0.0.0
+```
+- `--camera`: Webcam index (`0`, `1`, `2`, etc.) or `picamera` (Raspberry Pi only)
+- `--port`: Web server port (default: `5050`)
+- `--host`: Binding host IP (default: `0.0.0.0`)
+
+### Step 4: Open the Web HUD
+Open **http://localhost:5050** in your browser (allow camera and microphone permissions if prompted for live vision and voice commands).
+
+---
+
 ## 🚀 Deployment on Raspberry Pi 5 + Hailo-8 AI Kit
 
 ### Step 1: Clone the Repository
 ```bash
-git clone https://github.com/<your-username>/edgesight_ai.git
-cd edgesight_ai
+git clone https://github.com/Senthil7271/edgesight-ai.git
+cd edgesight-ai
 ```
 
 ### Step 2: One-Click Environment Setup
